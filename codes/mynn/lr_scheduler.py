@@ -24,7 +24,22 @@ class StepLR(scheduler):
             self.step_count = 0
 
 class MultiStepLR(scheduler):
-    pass
+    def __init__(self, optimizer, milestones, gamma=0.1) -> None:
+        super().__init__(optimizer)
+        self.milestones = sorted(milestones)
+        self.gamma = gamma
+
+    def step(self) -> None:
+        self.step_count += 1
+        if self.milestones and self.step_count == self.milestones[0]:
+            self.optimizer.init_lr *= self.gamma
+            self.milestones.pop(0)
 
 class ExponentialLR(scheduler):
-    pass
+    def __init__(self, optimizer, gamma=0.99) -> None:
+        super().__init__(optimizer)
+        self.gamma = gamma
+
+    def step(self) -> None:
+        self.step_count += 1
+        self.optimizer.init_lr *= self.gamma
